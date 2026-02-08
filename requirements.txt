@@ -1,0 +1,46 @@
+# TestRunner - Zero Dependencies
+
+This tool uses **only** Python standard library modules.
+
+No external packages required!
+
+## Standard Library Modules Used
+
+- `argparse` - Command-line argument parsing
+- `json` - JSON serialization/deserialization
+- `os` - Operating system interfaces
+- `subprocess` - Process management
+- `sys` - System-specific parameters
+- `time` - Time access and conversions
+- `concurrent.futures` - Parallel execution
+- `dataclasses` - Data class decorators
+- `pathlib` - Object-oriented filesystem paths
+- `typing` - Type hints
+- `re` - Regular expressions
+- `tempfile` - Temporary files (tests only)
+- `shutil` - High-level file operations (tests only)
+- `unittest` - Unit testing framework (tests only)
+
+## Why Zero Dependencies?
+
+1. **Reliability** - No version conflicts or breaking changes
+2. **Portability** - Works everywhere Python works
+3. **Simplicity** - No installation hassles
+4. **Security** - Smaller attack surface
+5. **Maintenance** - No dependency updates required
+
+## Installation
+
+Since there are no dependencies, installation is simple:
+
+```bash
+# Option 1: Direct use
+git clone https://github.com/DonkRonk17/TestRunner.git
+cd TestRunner
+python testrunner.py run
+
+# Option 2: Install as package
+pip install -e .
+```
+
+That's it!

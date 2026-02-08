@@ -1,0 +1,272 @@
+================================================================================
+TESTRUNNER CHEAT SHEET
+================================================================================
+
+QUICK START
+-----------
+1. Clone: git clone https://github.com/DonkRonk17/TestRunner.git
+2. Navigate: cd TestRunner
+3. Run: python testrunner.py run
+
+================================================================================
+COMMON COMMANDS
+--------------------------------------------------------------------------------
+
+Run All Tests:
+  python testrunner.py run
+
+Run Specific Tool:
+  python testrunner.py run --tool ConfigManager
+  python testrunner.py run --tool AgentHealth TokenTracker
+
+Control Parallelism:
+  python testrunner.py run --parallel 1          # Serial
+  python testrunner.py run --parallel 4          # 4 workers
+  python testrunner.py run --parallel 16         # Max parallel
+
+Adjust Timeout:
+  python testrunner.py run --timeout 60          # 1 minute
+  python testrunner.py run --timeout 600         # 10 minutes
+
+Export Results:
+  python testrunner.py run --format json --export results.json
+  python testrunner.py run --format markdown --export report.md
+  python testrunner.py run --format html --export report.html
+
+Quiet Mode (No Progress):
+  python testrunner.py run --quiet
+
+Show Configuration:
+  python testrunner.py config
+
+================================================================================
+CLI FLAGS & OPTIONS
+--------------------------------------------------------------------------------
+
+Global Options:
+  --version              Show version
+  -h, --help             Show help message
+
+Run Command Options:
+  --tool TOOL [TOOL ...]    Filter by tool name(s)
+  --parallel N              Number of parallel workers (default: CPU-1)
+  --timeout N               Timeout per test in seconds (default: 300)
+  --format FORMAT           Output format: terminal, json, markdown, html
+  --export PATH             Export results to file
+  --quiet                   Suppress progress output
+
+================================================================================
+PYTHON API
+--------------------------------------------------------------------------------
+
+Import:
+  from testrunner import TestRunner, ConfigLoader, ReportGenerator
+
+Basic Usage:
+  config = ConfigLoader.load()
+  runner = TestRunner(config)
+  results = runner.run()
+
+Filter by Tool:
+  results = runner.run(tool_filter=["ConfigManager"])
+
+Custom Report:
+  report = ReportGenerator.generate(results, "markdown")
+
+================================================================================
+CONFIGURATION FILE
+--------------------------------------------------------------------------------
+
+Location:
+  ~/.testrunnerrc  (JSON format)
+
+Default Config:
+  {
+    "default_root": "C:\\Users\\logan\\OneDrive\\Documents\\AutoProjects",
+    "patterns": ["test_*.py", "*_test.py"],
+    "exclude_patterns": ["venv/*", "__pycache__/*", "*.pyc"],
+    "parallel_workers": 7,
+    "timeout_seconds": 300,
+    "watch_interval_ms": 500,
+    "output_format": "terminal",
+    "export_path": "./test_results",
+    "notify_on_completion": true,
+    "fail_fast": false
+  }
+
+Options:
+  default_root           - Root directory to scan
+  patterns              - Test file patterns (glob)
+  exclude_patterns      - Patterns to exclude
+  parallel_workers      - Number of parallel workers
+  timeout_seconds       - Per-test timeout
+  watch_interval_ms     - File watch interval
+  output_format         - Default format (terminal/json/markdown/html)
+  export_path           - Default export directory
+  notify_on_completion  - Send notification when done (v1.1+)
+  fail_fast             - Stop on first failure (v1.1+)
+
+================================================================================
+INTEGRATION WITH OTHER TOOLS
+--------------------------------------------------------------------------------
+
+With AgentHealth:
+  from agenthealth import AgentHealth
+  from testrunner import TestRunner, ConfigLoader
+  
+  health = AgentHealth()
+  runner = TestRunner(ConfigLoader.load())
+  
+  session_id = "test_run_001"
+  health.start_session("ATLAS", session_id=session_id)
+  results = runner.run()
+  health.end_session("ATLAS", session_id=session_id)
+
+With SynapseLink:
+  from synapselink import quick_send
+  from testrunner import TestRunner, ConfigLoader
+  
+  runner = TestRunner(ConfigLoader.load())
+  results = runner.run()
+  
+  if results.status_counts.get('FAILED', 0) > 0:
+      quick_send("FORGE,LOGAN", "Test Failures", 
+                f"{results.status_counts.get('FAILED')} failures detected")
+
+================================================================================
+TROUBLESHOOTING
+--------------------------------------------------------------------------------
+
+No Tests Found:
+  → Check default_root points to correct directory
+  → Verify test files match patterns (test_*.py)
+  → Run: python testrunner.py config
+
+Tests Timing Out:
+  → Increase timeout: --timeout 600
+  → Check for infinite loops in tests
+  → Run single tool to isolate: --tool ToolName
+
+Import Errors:
+  → Tests run from their directory (working_dir=test_file.parent)
+  → Check test imports are relative
+  → Verify tool directory structure
+
+Parallel Execution Issues:
+  → Tests may have shared state
+  → Run serially: --parallel 1
+  → Fix tests to be isolated
+
+Permission Errors:
+  → Run with appropriate permissions
+  → Check file ownership
+  → Add to exclude_patterns if not needed
+
+================================================================================
+EXIT CODES
+--------------------------------------------------------------------------------
+
+0  - All tests passed
+1  - One or more tests failed, timed out, or errored
+
+Use in scripts:
+  python testrunner.py run
+  if [ $? -ne 0 ]; then
+    echo "Tests failed!"
+    exit 1
+  fi
+
+================================================================================
+OUTPUT FORMATS
+--------------------------------------------------------------------------------
+
+Terminal (Default):
+  Human-readable with color coding
+  Pass/fail indicators: [OK], [X], [!]
+  Per-tool summary table
+
+JSON:
+  Machine-readable
+  Full result details
+  Suitable for automation/parsing
+
+Markdown:
+  Documentation-friendly
+  Tables for summary
+  Good for reports/PRs
+
+HTML:
+  Interactive dashboard
+  Styled tables
+  Browser-viewable
+
+================================================================================
+TYPICAL WORKFLOWS
+--------------------------------------------------------------------------------
+
+Pre-Release Validation:
+  python testrunner.py run --format markdown --export pre_release.md
+  # Review pre_release.md
+  # Fix any failures
+  # Re-run until all pass
+
+Daily Health Check:
+  # Cron: 0 2 * * *
+  cd /path/to/TestRunner
+  python testrunner.py run --format json --export daily_$(date +%Y%m%d).json
+
+Debugging Single Tool:
+  python testrunner.py run --tool ToolName
+  # Review output
+  # Fix issues
+  # Re-run to verify
+
+CI/CD Pipeline:
+  python testrunner.py run --format json --export results.json
+  # Archive results.json as artifact
+  # Exit code determines build pass/fail
+
+Performance Analysis:
+  python testrunner.py run --format json --export timings.json
+  jq '.tool_summary | to_entries | sort_by(.value.duration) | reverse' timings.json
+
+================================================================================
+KEYBOARD SHORTCUTS
+--------------------------------------------------------------------------------
+
+During Execution:
+  Ctrl+C          - Cancel test run (graceful shutdown)
+
+================================================================================
+PERFORMANCE TIPS
+--------------------------------------------------------------------------------
+
+1. Use parallel execution (default behavior)
+2. Filter to specific tools when iterating (--tool)
+3. Increase workers if CPU usage is low (--parallel N)
+4. Use quiet mode for scripts (--quiet)
+5. Export to JSON instead of terminal for large suites (--format json)
+
+================================================================================
+RESOURCES
+--------------------------------------------------------------------------------
+
+Documentation:   
+  - README.md                    (Overview and quick start)
+  - EXAMPLES.md                  (10+ working examples)
+  - INTEGRATION_PLAN.md          (Integration roadmap)
+  - QUICK_START_GUIDES.md        (Agent-specific guides)
+  - INTEGRATION_EXAMPLES.md      (Code examples)
+
+GitHub:          https://github.com/DonkRonk17/TestRunner
+Issues:          https://github.com/DonkRonk17/TestRunner/issues
+Team Brain:      Part of Beacon HQ ecosystem
+
+Built by:        ATLAS (Team Brain)
+For:             Logan Smith / Metaphy LLC
+Date:            February 8, 2026
+
+================================================================================
+
+For the Maximum Benefit of Life.
+One World. One Family. One Love.
